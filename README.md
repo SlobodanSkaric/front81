@@ -1,73 +1,80 @@
-# React + TypeScript + Vite
+# front81 — Inco Print Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React frontend for **Inco Print** company operations. Pairs with the NestJS API in [`inco81app`](https://github.com/SlobodanSkaric/inco81app).
 
-Currently, two official plugins are available:
+Admin users sign in against the backend (`POST /auth/administrator/`), then manage orders, customers, services, and admin accounts from a sidebar layout.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **Public home** — Inco Print portal landing with nav to login
+- **Administrator login** — email/password form, Axios client with `withCredentials` (httpOnly cookie session from the API)
+- **Admin shell** — sidebar + nested routes for:
+  - View orders (`/adminprofile/showlistjob`)
+  - Create orders (`/adminprofile/createlistjob`)
+  - Current state / inventory (`/adminprofile/curentstate`)
+  - Customers / komitenti (`/adminprofile/customers`)
+  - Services (`/adminprofile/services`)
+  - Administrators panel (`/adminprofile/administratorspanel`)
+- **UI building blocks** — Tailwind layout, reusable dropdown, orders table scaffolding
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+> Auth against the API is wired. Several admin pages are still UI scaffolding and will be connected to API endpoints next.
 
-## Expanding the ESLint configuration
+## Tech stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Layer | Choice |
+| --- | --- |
+| UI | React 19, TypeScript |
+| Build | Vite 7 |
+| Styling | Tailwind CSS 4 (`@tailwindcss/vite`) |
+| Routing | React Router 7 (`createBrowserRouter`) |
+| HTTP | Axios (`baseURL` → `http://localhost:3000`, cookies enabled) |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Prerequisites
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js 20+ (recommended)
+- npm
+- Running [`inco81app`](https://github.com/SlobodanSkaric/inco81app) API on port **3000** (or change `src/api/apiCliner.ts`)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Setup
+
+```bash
+git clone https://github.com/SlobodanSkaric/front81.git
+cd front81
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Run
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+App defaults to Vite’s local URL (usually `http://localhost:5173`).
+
+Login calls `http://localhost:3000/auth/administrator/` with credentials. Ensure the API is up and CORS/cookies allow the Vite origin.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Typecheck + production build |
+| `npm run preview` | Preview production build |
+| `npm run lint` | ESLint |
+
+## Project layout
+
+```
+src/
+  api/           # Axios client (base URL, credentials, 401 handling)
+  Services/      # AuthServices — administrator login
+  Layouts/       # Home, Login, UserProfile, AdministratorProfile shell
+  Pages/         # Admin feature pages (orders, customers, services, …)
+  Components/ui/ # Shared UI (e.g. Dropdown)
+  router.tsx     # Route tree
+  main.tsx       # Entry
+```
+
+## Related
+
+Backend API: [SlobodanSkaric/inco81app](https://github.com/SlobodanSkaric/inco81app)
